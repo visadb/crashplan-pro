@@ -8,14 +8,14 @@
 
 pkgname=crashplan-pro
 _pkgname=crashplan
-pkgver=11.9.0
-_pkgbuild=507
+pkgver=12.1.1
+_pkgbuild=2
 pkgrel=1
 pkgdesc="A business online/offsite backup solution"
 url="https://www.crashplan.com/en-us/small-business/"
 arch=('x86_64')
 license=('custom')
-depends=('bash' 'java-runtime-headless=8' 'alsa-lib' 'gtk3' 'libxss' 'inetutils' 'slf4j')
+depends=('bash' 'alsa-lib' 'gtk3' 'libxss' 'nss' 'inetutils')
 makedepends=('cpio')
 conflicts=('crashplan')
 source=(https://download.crashplan.com/installs/agent/cloud/${pkgver}/${_pkgbuild}/install/CrashPlan_${pkgver}_${_pkgbuild}_Linux.tgz
@@ -23,9 +23,9 @@ source=(https://download.crashplan.com/installs/agent/cloud/${pkgver}/${_pkgbuil
         upgrade.sh
         crashplan-pro_upgrade.service
         crashplan-pro_upgrade.path)
-sha1sums=('b4c3240af2be415ca464b3f2fe4abffb6c546027'
+sha1sums=('291b92249fbb2327ebc50651f04553aa7cda539e'
           '194c2022af9809ba9a4694c747db01124c550ffb'
-          '8135b6e0fca07b5e3793faa8064ec480efda0063'
+          '075ad57e94d9bf77b3ff390303b718be047f0510'
           'c24e2ba2b2d6831246ea4af072305ddf5d1fd774'
           '0dfbf0ef3df2ad386419def132c28d63560f6e4e')
 options=(!strip)
@@ -39,21 +39,21 @@ build() {
   echo ""
 
   echo "Preparing install.vars"
+  # install.sh writes an install.vars describing the staging directory, so
+  # generate the one describing the final /opt layout here.
   cat <<EOF > install.vars
 TARGETDIR=/opt/$_pkgname
 BINSDIR=/opt/$_pkgname/bin
 MANIFESTDIR=/opt/$_pkgname/manifest
-INITDIR=/etc/init.d
 INSTALLDATE=`date +%Y%m%d`
-JAVACOMMON=/opt/$_pkgname/jre/bin/java
-APP_BASENAME=CrashPlan
-DIR_BASENAME=$_pkgname
-APP_DATA_BASE_NAME_LOWER=crashplan
 EOF
+  cat install.defaults >> install.vars
 
   echo "Modifying install.sh"
-  # skip some functions that don't work for us
-  sed -i '/^install_service_script/ s/./#&/' install.sh
+  # skip steps that touch the running system or don't work for us
+  sed -i '/^uninstall_code42/ s/./#&/' install.sh
+  sed -i '/^install_gui_script/ s/./#&/' install.sh
+  sed -i '/^install_systemd_script/ s/./#&/' install.sh
   sed -i '/^install_launcher/ s/./#&/' install.sh
   sed -i '/^start_service/ s/./#&/' install.sh
 
@@ -66,7 +66,7 @@ EOF
   #  - Set Exec path
   #  - Set Icon path
   sed -i "s|Exec=|Exec=/opt/${_pkgname}/bin/desktop.sh|" "${srcdir}/CrashPlan/bin/crashplan.desktop"
-  sed -i "s|Icon=|Icon=/opt/${_pkgname}/bin/icon_app3.png|" "${srcdir}/CrashPlan/bin/crashplan.desktop"
+  sed -i "s|Icon=|Icon=/opt/${_pkgname}/bin/icon_app4.png|" "${srcdir}/CrashPlan/bin/crashplan.desktop"
 }
 
 package() {
@@ -74,10 +74,6 @@ package() {
 
   cd ${srcdir}/crashplan-install
   ./install.sh -v -q -x $pkgdir/opt/
-
-  # remove unused crashplan.service created by install.sh
-  # TODO: use it instead of ours, modify the Exec paths, and install it at the proper location
-  rm $pkgdir/opt/crashplan/etc/crashplan.service
 
   cd $pkgdir/opt/$_pkgname
 
