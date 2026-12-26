@@ -8,8 +8,8 @@
 
 pkgname=crashplan-pro
 _pkgname=crashplan
-pkgver=12.1.1
-_pkgbuild=2
+pkgver=12.2.0
+_pkgbuild=135
 pkgrel=1
 pkgdesc="A business online/offsite backup solution"
 url="https://www.crashplan.com/en-us/small-business/"
@@ -23,7 +23,7 @@ source=(https://download.crashplan.com/installs/agent/cloud/${pkgver}/${_pkgbuil
         upgrade.sh
         crashplan-pro_upgrade.service
         crashplan-pro_upgrade.path)
-sha1sums=('291b92249fbb2327ebc50651f04553aa7cda539e'
+sha1sums=('ab533ddef1dfde9a5a8468d379a1db2f8372eddf'
           '194c2022af9809ba9a4694c747db01124c550ffb'
           '075ad57e94d9bf77b3ff390303b718be047f0510'
           'c24e2ba2b2d6831246ea4af072305ddf5d1fd774'
