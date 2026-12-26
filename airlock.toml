@@ -1,0 +1,15 @@
+[packs]
+alpine = { version = "1", args = { allow-apk = true } }
+claude = { version = "2", args = { acp = false } }
+docker = { version = "1", args = { allow-pulls = true } }
+git = { version = "1" }
+nodejs = { version = "1", args = { allow-npm = true, node-version = "lts" } }
+python = { version = "1", args = { allow-pypi = true, python-version = "latest" } }
+"~airlock-claude" = {}
+
+[clipboard]
+copy = true
+paste = false
+
+[network.rules.allow-all]
+allow = ["*"]
